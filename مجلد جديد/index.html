@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>إلى لوفي - 2027 🎆</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: linear-gradient(135deg, #fff0f6 0%, #ffe3ec 45%, #f3d9fa 100%);
+      color: #4a152c;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+    #fireworksCanvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 20;
+    }
+    #introScreen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, #4a0e2e 0%, #240515 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      z-index: 15;
+      transition: opacity 1s ease, visibility 1s ease;
+    }
+    #introScreen.hidden { opacity: 0; visibility: hidden; }
+    .intro-badge {
+      background: rgba(255, 182, 193, 0.15);
+      border: 1px solid rgba(255, 182, 193, 0.4);
+      color: #ffb6c1;
+      padding: 6px 18px;
+      border-radius: 50px;
+      font-size: 0.95rem;
+      margin-bottom: 18px;
+    }
+    .intro-title {
+      color: #fff;
+      font-size: 2.2rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      text-shadow: 0 0 20px rgba(255, 105, 180, 0.6);
+    }
+    .intro-sub {
+      color: #f8bbd0;
+      font-size: 1.05rem;
+      margin-bottom: 32px;
+      max-width: 340px;
+    }
+    .start-btn {
+      background: linear-gradient(135deg, #ff5c93 0%, #ff85a1 50%, #f5b041 100%);
+      color: #fff;
+      border: none;
+      padding: 16px 36px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      font-family: 'Cairo', sans-serif;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 10px 30px rgba(255, 92, 147, 0.5);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      animation: pulse 2s infinite;
+    }
+    .start-btn:hover { transform: scale(1.06); box-shadow: 0 14px 36px rgba(255, 92, 147, 0.7); }
+    @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 40px 16px 60px;
+      opacity: 0;
+      transform: translateY(25px);
+      transition: opacity 1.2s ease 0.4s, transform 1.2s ease 0.4s;
+      position: relative;
+      z-index: 10;
+    }
+    .container.visible { opacity: 1; transform: translateY(0); }
+    .letter-card {
+      background: rgba(255, 255, 255, 0.93);
+      backdrop-filter: blur(10px);
+      border-radius: 28px;
+      padding: 36px 24px;
+      box-shadow: 0 18px 45px rgba(214, 51, 132, 0.14);
+      border: 2px solid #ffc2d1;
+    }
+    .header-tag { text-align: center; margin-bottom: 24px; }
+    .header-tag span {
+      display: inline-block;
+      background: linear-gradient(135deg, #ffe5ec, #f3d9fa);
+      color: #c2255c;
+      font-weight: 700;
+      padding: 6px 20px;
+      border-radius: 30px;
+      font-size: 0.95rem;
+      border: 1px solid #ffccd5;
+    }
+    .header-tag h1 { font-size: 1.85rem; color: #a61e4d; margin-top: 12px; font-weight: 800; }
+    .letter-body p { font-size: 1.08rem; line-height: 1.95; margin-bottom: 20px; color: #4a152c; }
+    .highlight-box {
+      background: linear-gradient(135deg, #fff0f6, #f8f0fc);
+      border-right: 4px solid #f06595;
+      padding: 16px 18px;
+      border-radius: 14px;
+      margin: 22px 0;
+    }
+    .final-wish {
+      text-align: center;
+      font-size: 1.25rem !important;
+      font-weight: 800;
+      color: #d6336c !important;
+      background: #fff0f6;
+      padding: 18px;
+      border-radius: 18px;
+      border: 1.5px dashed #ff8fab;
+      margin-top: 26px;
+      margin-bottom: 10px !important;
+      word-break: break-word;
+    }
+    .gallery-section {
+      margin-top: 34px;
+      padding-top: 26px;
+      border-top: 1.5px dashed #ffc2d1;
+      text-align: center;
+    }
+    .gallery-title {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: #a61e4d;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    .gallery-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    @media (max-width: 600px) {
+      .gallery-grid { grid-template-columns: 1fr; max-width: 300px; margin: 0 auto; }
+    }
+    .polaroid {
+      background: #fff;
+      padding: 10px;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(214, 51, 132, 0.12);
+      border: 1.5px solid #ffd6e0;
+      transition: transform 0.3s ease;
+    }
+    .polaroid:nth-child(1) { transform: rotate(-2deg); }
+    .polaroid:nth-child(2) { transform: rotate(1.5deg); }
+    .polaroid:nth-child(3) { transform: rotate(-1.5deg); }
+    .polaroid:hover { transform: scale(1.04) rotate(0deg); }
+    .polaroid img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 10px; display: block; }
+    .replay-wrap { text-align: center; margin-top: 30px; }
+    .replay-btn {
+      background: #fff;
+      color: #d6336c;
+      border: 1.5px solid #ff8fab;
+      padding: 10px 24px;
+      border-radius: 30px;
+      font-family: 'Cairo', sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .replay-btn:hover { background: #ffdeeb; }
+  </style>
+</head>
+<body>
+  <canvas id="fireworksCanvas"></canvas>
+
+  <div id="introScreen">
+    <div class="intro-badge">✨ رسالة خاصة لـ 2027 ✨</div>
+    <h1 class="intro-title">إلى لوفي 🎀</h1>
+    <p class="intro-sub">في مفاجأة صغيرة بانتظارك لبداية السنة الجديدة..</p>
+    <button class="start-btn" onclick="openSurprise()">اضغطي هنا وافتحي الرسالة 🎆</button>
+  </div>
+
+  <div class="container" id="mainContent">
+    <div class="letter-card">
+      <div class="header-tag">
+        <span>🌸 Happy New Year 2027 🌸</span>
+        <h1>من حمزة إلى لوفي</h1>
+      </div>
+
+      <div class="letter-body">
+        <p>
+          سنة ٢٠٢٦ كان فيها مشاعر وتجارب ملخبطة كتير، كانت مزيج من الفرح والحزن والكتير من اختبارات الصبر، وهلأ بدي قدّم شكر كبير جداً كثيراً للشخص يلي ما خذلني أبداً، وللشخص يلي بيخليني دائماً حس بالفخر بحالي وفيها، <strong>"لوفي" 🤭</strong>
+        </p>
+        <p>
+          يمكن ما بتعرف حجم الشي يلي عملتو، بس عملت كتير هي السنة. وكعادتها دائماً، لما كنت في أكثر لحظات حياتي عم حس بالحزن، كانت دائماً جنبي؛ تساعدني، تسمعني، تنصحني، وتعلمني. مع إنو أنا كبير، بس مع هيك علمتني ورح تعلمني دائماً كيف أتصرف وما أستسلم أبداً. عنجد يا لوفي <strong>يو آر ماي سيفست بليس</strong>، والشخص يلي دائماً بعرف لما كون زعلان أو متضايق أو حتى فرحان ومبسوط روح لعندو.
+        </p>
+        <div class="highlight-box">
+          <p style="margin-bottom: 0;">
+            آي وونت تو تيل يو شكراً لمساعدتك تو مي، شكراً لوجودك الدائم، شكراً لاستماعك، شكراً لتفهمك، شكراً لإيمانك فيني، وشكراً على كل شي من ماي ديبست بوينت أوف ماي هارت. يمكن تفكري إنو يو شخص عادي وما عملتي شي، بس يو بالنسبة لـ <strong>"حمزة الصغنون والكبير"</strong> شخص مميز جداً جداً كثيراً وسبيشل.
+          </p>
+        </div>
+        <p>
+          بتمنى هي السنة الجديدة تكون حلوة ولطيفة معنا ونعمل فيها أحلى الميموريز، ونكون توغيذر بالكولج وعم ندرس توغيذر 😁، ونقضي تايم توغيذر ونحنا سعيدين توغيذر ومروقين. وبليز ٢٠٢٧ كوني سنة حلوة أون أس، وتعوّضي زعلنا وهمنا وغمنا لفرح وبسط ورواق، وتكوني أكتر سنة حلوة وتضل محفورة بذاكرتنا، وما يكون فيها شي سيء، وتكون سنة العوض إلنا، ونضل توغيذر هيدي السنة وللأبد هيك فور إيفر بتاتاً بتاتاً
+          <br>
+          و دائما اند اولوز انا و كلنا براود اوف يو توديه اند اولوز و جد ثانكيو هيك كومايات كومايت
+          <br>
+          🤭و بتمنى تكون سنة خير علينا و على اور بيرنتس 😁
+        </p>
+        <p class="final-wish">
+          وهااااابييييييييييييي نيوووووووووووو ييررررررررررررررررر لللوووووووفيييييييييييييي 🥳🎉🥳
+        </p>
+      </div>
+
+      <div class="gallery-section">
+        <div class="gallery-title">لوفي</div>
+        <div class="gallery-grid">
+          <div class="polaroid">
+            <img src="photo1.jpg" alt="لوفي 1">
+          </div>
+          <div class="polaroid">
+            <img src="photo2.jpg" alt="لوفي 2">
+          </div>
+          <div class="polaroid">
+            <img src="photo3.jpg" alt="لوفي 3">
+          </div>
+        </div>
+      </div>
+
+      <div class="replay-wrap">
+        <button class="replay-btn" onclick="launchWave(8)">أطلقي الفتيش مرة ثانية 🎇</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('fireworksCanvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    const colors = ['#ff4d8d', '#ff85a1', '#ffb3c6', '#ffd166', '#e0aaff', '#ff0a54', '#ffffff'];
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    class Particle {
+      constructor(x, y, color) {
+        this.x = x;
+        this.y = y;
+        this.color = color;
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 6 + 2;
+        this.vx = Math.cos(angle) * speed;
+        this.vy = Math.sin(angle) * speed;
+        this.alpha = 1;
+        this.decay = Math.random() * 0.015 + 0.012;
+        this.size = Math.random() * 3.5 + 1.5;
+      }
+      update() {
+        this.vx *= 0.97;
+        this.vy *= 0.97;
+        this.vy += 0.06;
+        this.x += this.vx;
+        this.y += this.vy;
+        this.alpha -= this.decay;
+      }
+      draw() {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, this.alpha);
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fillStyle = this.color;
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = this.color;
+ctx.fill();
+ctx.restore();
+}
+}
+function createFirework(x, y) {
+const color = colors[Math.floor(Math.random() * colors.length)];
+for (let i = 0; i < 65; i++) {
+particles.push(new Particle(x, y, color));
+}
+}
+function launchWave(count) {
+for (let i = 0; i < count; i++) {
+setTimeout(() => {
+const x = Math.random() * (canvas.width * 0.8) + canvas.width * 0.1;
+const y = Math.random() * (canvas.height * 0.5) + canvas.height * 0.1;
+createFirework(x, y);
+}, i * 280);
+}
+}
+function animate() {
+ctx.clearRect(0, 0, canvas.width, canvas.height);
+particles = particles.filter(p => p.alpha > 0);
+particles.forEach(p => { p.update(); p.draw(); });
+requestAnimationFrame(animate);
+}
+animate();
+let introInterval = setInterval(() => {
+createFirework(Math.random() * canvas.width, Math.random() * (canvas.height * 0.6));
+}, 1100);
+function openSurprise() {
+clearInterval(introInterval);
+launchWave(12);
+document.getElementById('introScreen').classList.add('hidden');
+document.getElementById('mainContent').classList.add('visible');
+}
+</script>
+</body>
+</html>
